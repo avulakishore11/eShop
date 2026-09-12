@@ -21,17 +21,16 @@ public class OrderProcessorTests
                 Arg.Any<CancellationToken>())
             .Returns([12, 34]);
         var eventBus = Substitute.For<IEventBus>();
-        var service = new GracePeriodManagerService(
+        var function = new GracePeriodCheckFunction(
             Options.Create(new BackgroundTaskOptions
             {
-                GracePeriodTime = 1,
-                CheckUpdateTime = 30
+                GracePeriodTime = 1
             }),
             eventBus,
-            NullLogger<GracePeriodManagerService>.Instance,
+            NullLogger<GracePeriodCheckFunction>.Instance,
             repository);
 
-        await service.CheckConfirmedGracePeriodOrders(TestContext.CancellationToken);
+        await function.RunAsync(timer: null!, TestContext.CancellationToken);
 
         await eventBus.Received(1).PublishAsync(
             Arg.Is<GracePeriodConfirmedIntegrationEvent>(e => e.OrderId == 12));

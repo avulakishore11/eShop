@@ -10,13 +10,14 @@ public static class Extensions
         builder.AddServiceBusEventBus("eventbus")
                .ConfigureJsonOptions(options => options.TypeInfoResolverChain.Add(IntegrationEventContext.Default));
 
-        builder.AddNpgsqlDataSource("orderingdb");
+        builder.AddSqlServerClient("orderingdb");
 
         builder.Services.AddOptions<BackgroundTaskOptions>()
             .BindConfiguration(nameof(BackgroundTaskOptions));
 
-        builder.Services.AddSingleton<IGracePeriodOrdersRepository, GracePeriodOrdersRepository>();
-        builder.Services.AddHostedService<GracePeriodManagerService>();
+        // Scoped, not singleton: Functions creates a fresh DI scope per invocation,
+        // which is the correct lifetime for a SqlConnection.
+        builder.Services.AddScoped<IGracePeriodOrdersRepository, GracePeriodOrdersRepository>();
     }
 }
 
