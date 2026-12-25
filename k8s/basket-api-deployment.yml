@@ -6,6 +6,24 @@ metadata:
     name: basket-api
 ---
 apiVersion: v1
+kind: taint
+metadata:
+  name: basket-api-taint
+  namespace: basket-api 
+---
+apiVersion: v1
+kind: toleration
+metadata:
+  name: basket-api-toleration
+  namespace: basket-api 
+spec:
+  tolerations:
+    - key: "basket-api-taint"
+      operator: "Exists"
+      effect: "NoSchedule"
+
+---
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: basket-api-sa
@@ -46,6 +64,7 @@ spec:
       serviceAccountName: basket-api-sa
       containers:
         - name: basket-api
+        
           image: acrkaseyaeshop.azurecr.io/basket-api:latest
           ports:
             - containerPort: 8080

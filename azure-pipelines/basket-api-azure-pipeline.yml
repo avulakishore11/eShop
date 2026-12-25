@@ -9,7 +9,7 @@ trigger:
       - src/EventBusServiceBus/*
       - src/eShop.ServiceDefaults/*
       - tests/Basket.FunctionalTests/*
-      - basket-api-azure-pipeline.yml
+      - azure-pipelines/basket-api-azure-pipeline.yml
       - k8s/basket-api-deployment.yml
       - Directory.Packages.props
 pool:

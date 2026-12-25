@@ -4,13 +4,13 @@ trigger:
       - main
   paths:
     include:
-      - src/Ordering.API/*
+      - src/Catalog.API/*
       - src/EventBus/*
       - src/EventBusServiceBus/*
       - src/eShop.ServiceDefaults/*
-      - tests/Ordering.FunctionalTests/*
-      - ordering-api-azure-pipeline.yml
-      - k8s/ordering-api-deployment.yml
+      - tests/Catalog.FunctionalTests/*
+      - azure-pipelines/catalog-api-azure-pipeline.yml
+      - k8s/catalog-api-deployment.yaml
       - Directory.Packages.props
 pool:
   vmImage: 'ubuntu-latest'
@@ -18,7 +18,7 @@ pool:
 variables:
   buildConfiguration: 'Release'
   acrName: 'acrkaseyaeshop'
-  imageName: 'ordering-api'
+  imageName: 'catalog-api'
   aksResourceGroup: 'rg-kaseya'
   aksClusterName: 'kaseyaeShop-backend'
 
@@ -31,13 +31,13 @@ stages:
             displayName: 'Restore'
             inputs:
               command: restore
-              projects: 'src/Ordering.API/Ordering.API.csproj'
+              projects: 'src/Catalog.API/Catalog.API.csproj'
 
          # - task: DotNetCoreCLI@2
           #  displayName: 'Test'
            # inputs:
-            ## projects: 'tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj'
-           #   arguments: '--configuration $(buildConfiguration) --report-xunit-trx --report-xunit-trx-filename ordering-tests.trx'
+            ## projects: 'tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj'
+           #   arguments: '--configuration $(buildConfiguration) --report-xunit-trx --report-xunit-trx-filename catalog-tests.trx'
             #  publishTestResults: false
            # continueOnError: false
 
@@ -46,8 +46,8 @@ stages:
            # condition: succeededOrFailed()
             #inputs:
              # testResultsFormat: 'VSTest'
-              #testResultsFiles: '**/ordering-tests.trx'
-             # searchFolder: 'tests/Ordering.FunctionalTests'
+              #testResultsFiles: '**/catalog-tests.trx'
+             # searchFolder: 'tests/Catalog.FunctionalTests'
 
           - task: AzureCLI@2
             displayName: 'Build image from Dockerfile and push to ACR'
@@ -59,14 +59,14 @@ stages:
                 az acr build \
                   --registry $(acrName) \
                   --image $(imageName):$(Build.BuildId) \
-                  --file src/Ordering.API/Dockerfile \
+                  --file src/Catalog.API/Dockerfile \
                   .
 
   - stage: DeployToDev
     dependsOn: Build
     condition: succeeded()
     jobs:
-      - deployment: DeployOrderingApi
+      - deployment: DeployCatalogApi
         environment: 'eshop-dev'
         strategy:
           runOnce:
@@ -81,6 +81,6 @@ stages:
                     scriptLocation: inlineScript
                     inlineScript: |
                       az aks install-cli
-                      az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing --admin
-                      sed "s#$(acrName).azurecr.io/$(imageName):latest#$(acrName).azurecr.io/$(imageName):$(Build.BuildId)#" k8s/ordering-api-deployment.yml | kubectl apply -f -
-                      kubectl rollout status deployment/ordering-api -n ordering-api --timeout=120s
+                      az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing
+                      sed "s#$(acrName).azurecr.io/$(imageName):latest#$(acrName).azurecr.io/$(imageName):$(Build.BuildId)#" k8s/catalog-api-deployment.yaml | kubectl apply -f -
+                      kubectl rollout status deployment/catalog-api -n catalog --timeout=120s

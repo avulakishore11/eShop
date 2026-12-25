@@ -9,7 +9,7 @@ trigger:
       - src/EventBusServiceBus/*
       - src/eShop.ServiceDefaults/*
       - tests/Identity.FunctionalTests/*
-      - identity-api-azure-pipeline.yml
+      - azure-pipelines/identity-api-azure-pipeline.yml
       - k8s/identity-api-deployment.yml
       - Directory.Packages.props
 pool:
