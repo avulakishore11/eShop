@@ -8,7 +8,7 @@ public static class ServiceBusDependencyInjectionExtensions
     // {
     //   "EventBus": {
     //     "SubscriptionClientName": "...",
-    //     "TopicName": "eshop-event-bus",
+    //     "TopicName": "event-bus-kaseyadev",
     //     "RetryCount": 10
     //   }
     // }

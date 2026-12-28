@@ -53,23 +53,12 @@ public partial class CatalogContextSeed(
 
             await context.CatalogItems.AddRangeAsync(catalogItems);
             logger.LogInformation("Seeded catalog with {NumItems} items", context.CatalogItems.Count());
+            await context.SaveChangesAsync();
 
-            // Seed data assigns explicit Ids (to match picture filenames), but the Id column
-            // is a SQL Server IDENTITY column — explicit inserts require IDENTITY_INSERT ON.
-            // SET IDENTITY_INSERT is scoped to the connection/session, so the raw SQL and
-            // SaveChangesAsync must share one explicitly-opened connection, or pooling will
-            // hand SaveChangesAsync a different connection where IDENTITY_INSERT was never set.
-            await context.Database.OpenConnectionAsync();
-            try
-            {
-                await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [Catalog] ON");
-                await context.SaveChangesAsync();
-                await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT [Catalog] OFF");
-            }
-            finally
-            {
-                await context.Database.CloseConnectionAsync();
-            }
+            // The seed data sets its own Ids (they match the picture filenames), which doesn't move
+            // the PostgreSQL identity sequence. Move it past them so new items don't collide.
+            await context.Database.ExecuteSqlRawAsync(
+                """SELECT setval(pg_get_serial_sequence('"Catalog"', 'Id'), (SELECT MAX("Id") FROM "Catalog"))""");
         }
     }
 

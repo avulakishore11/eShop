@@ -24,7 +24,7 @@ public sealed class WebhooksApiFixture : WebApplicationFactory<Program>, IAsyncL
         _database = appBuilder.AddPostgres("webhooksdb");
         _serviceBus = appBuilder.AddAzureServiceBus("eventbus")
             .RunAsEmulator();
-        _serviceBus.AddServiceBusTopic("eshop-event-bus")
+        _serviceBus.AddServiceBusTopic("event-bus-kaseyadev")
             .AddServiceBusSubscription("Webhooks");
         _app = appBuilder.Build();
     }

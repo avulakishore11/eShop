@@ -1,35 +1,21 @@
 apiVersion: v1
-kind: Namespace
-metadata:
-  name: identity-api
-  labels:
-    name: identity-api
----
-apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: identity-api-sa
-  namespace: identity-api
+  namespace: identity-api-namespace
   annotations:
-    azure.workload.identity/client-id: "45ef34d0-8c70-4ec9-b548-08bf94e151a1"
+    azure.workload.identity/client-id: "95b6beb1-71cd-4db1-b4a9-fabd7ceae95b"
 
----
-
-apiVersion: v1
-kind: Secret
-metadata:
-  name: identity-db-secret
-  namespace: identity-api
-type: Opaque
-stringData:
-  ConnectionStrings__identitydb : 
-        "Server=tcp:catalogsql-server.database.windows.net,1433;Initial Catalog=identityapisqldb;Persist Security Info=False;User ID=kishoreavula;Password=16Nf1a0101@.;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: identity-api
-  namespace: identity-api
+  namespace: identity-api-namespace
+  tolerations:
+    - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+      operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+      effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -42,33 +28,32 @@ spec:
         azure.workload.identity/use: "true"
 
   # The workload identity annotation above is required to enable the workload identity feature for this deployment. The value of the annotation must be set to "true" to indicate that the workload identity feature should be enabled for this deployment.
-  # Refereed the Service Account created in catalog-api-service-account.yaml file to use workload identity feature.      
+  # Refereed the Service Account created in identity-api-service-account.yaml or the above we created file to use workload identity feature.      
+    
     spec:
       serviceAccountName: identity-api-sa
       containers:
         - name: identity-api
-          image: acrkaseyaeshop.azurecr.io/identity-api:latest
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/identity-api:v1
           ports:
-            - containerPort: 8080
+            - containerPort: 8080  # container exposed on port 8080
 
           env:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
-            - name: AZURE_CLIENT_ID
-              value: "45ef34d0-8c70-4ec9-b548-08bf94e151a1"
+            # No password: the app signs in with the managed identity set on its ServiceAccount.
+            - name: EntrConnectionString__identitydb
+              value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=identitydb;Username=uami-eshop-api-identity-dev-cus;Ssl Mode=Require"
             - name: WebAppClient
-              value: "https://kaseyaeshop-fcfzgtf9g7c0degf.centralus-01.azurewebsites.net"
+              value: "https://<DEFAULT-DOMAIN-OF-webappcus01>"
             - name: BasketApiClient
-              value: "http://172.168.151.76"
+              value: "https://placeholder-basket-api-not-deployed-yet"
             - name: OrderingApiClient
               value: "https://placeholder-ordering-api-not-deployed-yet"
             - name: WebhooksApiClient
               value: "https://placeholder-webhooks-api-not-deployed-yet"
             - name: WebhooksWebClient
               value: "https://placeholder-webhooks-web-not-deployed-yet"
-          envFrom:
-            - secretRef:
-                name: identity-db-secret
           readinessProbe:
             httpGet:
               path: /health
@@ -85,7 +70,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: identity-api
-  namespace: identity-api
+  namespace: identity-api-ns
   annotations:
     # Gives this LoadBalancer a private IP from the AKS subnet only — no public IP at all.
     # Required so APIM's outbound VNet integration can route to it; a ClusterIP is only

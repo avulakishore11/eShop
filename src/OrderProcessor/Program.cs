@@ -1,4 +1,4 @@
-// AddApplicationServices() (and the Aspire components it calls, like AddSqlServerClient
+// AddApplicationServices() (and the Aspire components it calls, like AddAzureNpgsqlDataSource
 // and AddServiceBusEventBus) is written against IHostApplicationBuilder, but the Functions
 // Worker SDK's classic hosting model (ConfigureFunctionsWorkerDefaults) only builds an
 // IHostBuilder. Bridge the two: configure services/configuration on a throwaway

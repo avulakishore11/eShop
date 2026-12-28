@@ -12,7 +12,7 @@ public class EventBusOptions
     /// <summary>
     /// Name of the Service Bus topic all integration events are published to.
     /// </summary>
-    public string TopicName { get; set; } = "eshop-event-bus";
+    public string TopicName { get; set; } = "event-bus-kaseyadev";
 
     public int RetryCount { get; set; } = 10;
 

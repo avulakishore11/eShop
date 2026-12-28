@@ -1,52 +1,28 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: basket-api
-  labels:
-    name: basket-api
----
-apiVersion: v1
-kind: taint
-metadata:
-  name: basket-api-taint
-  namespace: basket-api 
----
-apiVersion: v1
-kind: toleration
-metadata:
-  name: basket-api-toleration
-  namespace: basket-api 
-spec:
-  tolerations:
-    - key: "basket-api-taint"
-      operator: "Exists"
-      effect: "NoSchedule"
-
+#apiVersion: v1
+#kind: Namespace
+#metadata:
+#  name: basket-api
+#  labels:
+#    name: basket-api
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: basket-api-sa
-  namespace: basket-api
+  namespace: basket-api-ns
   annotations:
-    azure.workload.identity/client-id: "952f78ef-2dca-45c0-a368-9b521aa7e329"
+    azure.workload.identity/client-id: "7c8d00bb-1d4e-4291-a33b-3ddfc727206e"
 
----
-
-apiVersion: v1
-kind: Secret
-metadata:
-  name: basket-redis-secret
-  namespace: basket-api
-type: Opaque
-stringData:
-  ConnectionStrings__redis : "kaseyabasketredis.eastus.redis.azure.net:10000,password=XbOvhO-ij-zfaY5LVhliHMnHbNXHy5F8YAZCAIWBPro=,ssl=True,abortConnect=False"
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: basket-api
-  namespace: basket-api
+  namespace: basket-api-ns
+  tolerations:
+        - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+          operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+          effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -64,8 +40,7 @@ spec:
       serviceAccountName: basket-api-sa
       containers:
         - name: basket-api
-        
-          image: acrkaseyaeshop.azurecr.io/basket-api:latest
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/basket-api:v1
           ports:
             - containerPort: 8080
 
@@ -73,14 +48,12 @@ spec:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: ConnectionStrings__EventBus
-              value: "svsbus-kaseyaeShop.servicebus.windows.net"
-            - name: AZURE_CLIENT_ID
-              value: "952f78ef-2dca-45c0-a368-9b521aa7e329"
+              value: "svsbus-kaseyaedev.servicebus.windows.net"
+            # No password: the app signs in with the managed identity set on its ServiceAccount.
+            - name: Endpoint__redis
+              value: "rediscachebasket.centralus.redis.azure.net:10000,ssl=True,abortConnect=False"
             - name: Identity__Url
-              value: "http://20.109.225.68"  
-          envFrom:
-            - secretRef:
-                name: basket-redis-secret
+              value: "http://<IDENTITY-API-EXTERNAL-IP>"  
           # Basket.API serves HTTP/2-only (gRPC) on plain HTTP, so an httpGet probe
           # (which uses HTTP/1.1) can't reach /health. A tcpSocket probe just checks
           # the port is listening, which is protocol-agnostic.

@@ -10,14 +10,14 @@ public static class Extensions
         builder.AddServiceBusEventBus("eventbus")
                .ConfigureJsonOptions(options => options.TypeInfoResolverChain.Add(IntegrationEventContext.Default));
 
-        builder.AddSqlServerClient("orderingdb");
+        builder.AddAzureNpgsqlDataSource("orderingdb");
 
         builder.Services.AddOptions<BackgroundTaskOptions>()
             .BindConfiguration(nameof(BackgroundTaskOptions));
 
-        // Scoped, not singleton: Functions creates a fresh DI scope per invocation,
-        // which is the correct lifetime for a SqlConnection.
-        builder.Services.AddScoped<IGracePeriodOrdersRepository, GracePeriodOrdersRepository>();
+        // Singleton is safe: the repository only holds the NpgsqlDataSource (a connection pool)
+        // and opens a new connection for each query.
+        builder.Services.AddSingleton<IGracePeriodOrdersRepository, GracePeriodOrdersRepository>();
     }
 }
 

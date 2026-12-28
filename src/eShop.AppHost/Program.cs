@@ -7,7 +7,7 @@ builder.AddAzureContainerAppEnvironment("aca");
 
 var redis = builder.AddRedis("redis");
 var serviceBus = builder.AddAzureServiceBus("eventbus");
-var eventBusTopic = serviceBus.AddServiceBusTopic("eshop-event-bus");
+var eventBusTopic = serviceBus.AddServiceBusTopic("event-bus-kaseyadev");
 eventBusTopic.AddServiceBusSubscription("Basket");
 eventBusTopic.AddServiceBusSubscription("Catalog");
 eventBusTopic.AddServiceBusSubscription("Ordering");

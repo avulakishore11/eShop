@@ -1,8 +1,20 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: catalog-api-sa
+  namespace: catalog-api-ns
+  annotations:
+    azure.workload.identity/client-id: "f9971a90-e73d-4cb4-ae0d-c216aba7bb37"
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: catalog-api
-  namespace: catalog
+  namespace: catalog-api-ns
+  tolerations:
+    - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+      operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+      effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -15,25 +27,23 @@ spec:
         azure.workload.identity/use: "true"
 
   # The workload identity annotation above is required to enable the workload identity feature for this deployment. The value of the annotation must be set to "true" to indicate that the workload identity feature should be enabled for this deployment.
-  # Refereed the Service Account created in catalog-api-service-account.yaml file to use workload identity feature.      
+  # Refereed the Service Account created in catalog-api-service-account.yaml or the above we created file to use workload identity feature.      
     spec:
       serviceAccountName: catalog-api-sa
       containers:
         - name: catalog-api
-          image: acrkaseyaeshop.azurecr.io/catalog-api:latest
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/catalog-api:v1
           ports:
-            - containerPort: 8080
+            - containerPort: 8080  # container exposed on port 8080
 
           env:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: ConnectionStrings__EventBus
-              value: "svsbus-kaseyaeShop.servicebus.windows.net"
-            - name: AZURE_CLIENT_ID
-              value: "6f73886f-0264-4c8b-808d-41ae096a4657"
-          envFrom:
-            - secretRef:
-                name: catalog-db-secret
+              value: "svsbus-kaseyaedev.servicebus.windows.net"
+            # No password: the app signs in with the managed identity set on its ServiceAccount.
+            - name: EntrConnectionString__catalogDB
+              value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=catalogdb;Username=uami-eshop-api-catalog-dev-cus;Ssl Mode=Require"
           readinessProbe:
             httpGet:
               path: /health
@@ -50,7 +60,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: catalog-api
-  namespace: catalog
+  namespace: catalog-api-ns
   annotations:
     # Gives this LoadBalancer a private IP from the AKS subnet only — no public IP at all.
     # Required so APIM's outbound VNet integration can route to it; a ClusterIP is only

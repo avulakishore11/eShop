@@ -1,33 +1,27 @@
-apiVersion: v1
-kind: Namespace 
-metadata:
-  name: ordering-api
-  labels:
-    name: ordering-api
+#apiVersion: v1
+#kind: Namespace 
+#metadata:
+#  name: ordering-api
+#  labels:
+#    name: ordering-api
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: ordering-api-sa
-  namespace: ordering-api
+  namespace: ordering-api-ns
   annotations:
-    azure.workload.identity/client-id: "1fd2deeb-5a23-4fd1-8860-7af65224cb92"
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: ordering-db-secret
-  namespace: ordering-api
-type: Opaque
-stringData:
-  ConnectionStrings__orderingdb : 
-        "Server=tcp:catalogsql-server.database.windows.net,1433;Initial Catalog=orderingsqldb;Persist Security Info=False;User ID=kishoreavula;Password=16Nf1a0101@.;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+    azure.workload.identity/client-id: "3db0b9d4-c429-4178-9f2b-17b82b97fcc5"
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ordering-api
-  namespace: ordering-api
+  namespace: ordering-api-ns
+  tolerations:
+        - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+          operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+          effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -40,27 +34,25 @@ spec:
         azure.workload.identity/use: "true"
 
   # The workload identity annotation above is required to enable the workload identity feature for this deployment. The value of the annotation must be set to "true" to indicate that the workload identity feature should be enabled for this deployment.
-  # Refereed the Service Account created in catalog-api-service-account.yaml file to use workload identity feature.      
+  # Refereed the Service Account created in ordering-api-service-account.yaml or the above we created file to use workload identity feature.      
     spec:
       serviceAccountName: ordering-api-sa
       containers:
         - name: ordering-api
-          image: acrkaseyaeshop.azurecr.io/ordering-api:latest
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/ordering-api:v1
           ports:
-            - containerPort: 8080
+            - containerPort: 8080  # container exposed on port 8080
 
           env:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: ConnectionStrings__EventBus
-              value: "svsbus-kaseyaeShop.servicebus.windows.net"
-            - name: AZURE_CLIENT_ID
-              value: "1fd2deeb-5a23-4fd1-8860-7af65224cb92"
+              value: "svsbus-kaseyaedev.servicebus.windows.net"
+            # No password: the app signs in with the managed identity set on its ServiceAccount.
+            - name: EntrConnectionString__orderingdb
+              value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=orderingdb;Username=uami-eshop-api-ordering-dev-cus;Ssl Mode=Require"
             - name: Identity__Url
-              value: "http://20.109.225.68"
-          envFrom:
-            - secretRef:
-                name: ordering-db-secret
+              value: "http://<IDENTITY-API-EXTERNAL-IP>"
           readinessProbe:
             httpGet:
               path: /health
@@ -77,7 +69,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: ordering-api
-  namespace: ordering-api
+  namespace: ordering-api-ns
   annotations:
     # Gives this LoadBalancer a private IP from the AKS subnet only — no public IP at all.
     # Required so APIM's outbound VNet integration can route to it; a ClusterIP is only

@@ -10,7 +10,7 @@ public static class Extensions
             return;
         }
 
-        builder.AddSqlServerDbContext<CatalogContext>("CatalogDB");
+        builder.AddAzureNpgsqlDbContext<CatalogContext>("CatalogDB");
 
         // REVIEW: This is done for development ease but shouldn't be here in production
         builder.Services.AddMigration<CatalogContext, CatalogContextSeed>();

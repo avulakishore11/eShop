@@ -51,6 +51,6 @@ stages:
                   displayName: 'Deploy to App Service (dev)'
                   inputs:
                     azureSubscription: 'ado-to-azure-auth-authz'
-                    appType: 'webApp'
+                    appType: 'webAppWindows'
                     appName: 'webappcus01'
                     package: '$(Pipeline.Workspace)/webapp-drop/**/*.zip'

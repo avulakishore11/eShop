@@ -52,7 +52,7 @@ stages:
           - task: AzureCLI@2
             displayName: 'Build image from Dockerfile and push to ACR'
             inputs:
-              azureSubscription: 'ado-to-azure-auth/authz'
+              azureSubscription: 'ado-to-azure-auth-authz'
               scriptType: bash
               scriptLocation: inlineScript
               inlineScript: |
@@ -76,7 +76,7 @@ stages:
                 - task: AzureCLI@2
                   displayName: 'Deploy to AKS'
                   inputs:
-                    azureSubscription: 'ado-to-azure-auth/authz'
+                    azureSubscription: 'ado-to-azure-auth-authz'
                     scriptType: bash
                     scriptLocation: inlineScript
                     inlineScript: |
