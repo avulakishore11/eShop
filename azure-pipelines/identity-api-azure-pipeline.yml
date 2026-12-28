@@ -17,10 +17,10 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  acrName: 'acrkaseyaeshop'
+  acrName: 'acreshopai'
   imageName: 'identity-api'
-  aksResourceGroup: 'rg-kaseya'
-  aksClusterName: 'kaseyaeShop-backend'
+  aksResourceGroup: 'rg-kaseyadev'
+  aksClusterName: 'kaseyadevcluster-1'
 
 stages:
   - stage: Build
