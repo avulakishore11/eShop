@@ -19,10 +19,6 @@ kind: Deployment
 metadata:
   name: basket-api
   namespace: basket-api-ns
-  tolerations:
-        - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
-          operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
-          effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -38,6 +34,10 @@ spec:
   # Refereed the Service Account created in basket-api-service-account.yaml file to use workload identity feature.      
     spec:
       serviceAccountName: basket-api-sa
+      tolerations:
+        - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+          operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+          effect: "NoSchedule"
       containers:
         - name: basket-api
           image: acreshopai-e7gkh5amffcvacfn.azurecr.io/basket-api:v1
@@ -50,7 +50,7 @@ spec:
             - name: ConnectionStrings__EventBus
               value: "svsbus-kaseyaedev.servicebus.windows.net"
             # No password: the app signs in with the managed identity set on its ServiceAccount.
-            - name: Endpoint__redis
+            - name: ConnectionStrings__redis
               value: "rediscachebasket.centralus.redis.azure.net:10000,ssl=True,abortConnect=False"
             - name: Identity__Url
               value: "http://<IDENTITY-API-EXTERNAL-IP>"  
@@ -71,7 +71,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: basket-api
-  namespace: basket-api
+  namespace: basket-api-ns
   #annotations:
     # Gives this LoadBalancer a private IP from the AKS subnet only — no public IP at all.
     # Required so APIM's outbound VNet integration can route to it; a ClusterIP is only

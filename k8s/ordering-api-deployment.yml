@@ -18,10 +18,6 @@ kind: Deployment
 metadata:
   name: ordering-api
   namespace: ordering-api-ns
-  tolerations:
-        - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
-          operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
-          effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -37,6 +33,10 @@ spec:
   # Refereed the Service Account created in ordering-api-service-account.yaml or the above we created file to use workload identity feature.      
     spec:
       serviceAccountName: ordering-api-sa
+      tolerations:
+        - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+          operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+          effect: "NoSchedule"
       containers:
         - name: ordering-api
           image: acreshopai-e7gkh5amffcvacfn.azurecr.io/ordering-api:v1
@@ -49,7 +49,7 @@ spec:
             - name: ConnectionStrings__EventBus
               value: "svsbus-kaseyaedev.servicebus.windows.net"
             # No password: the app signs in with the managed identity set on its ServiceAccount.
-            - name: EntrConnectionString__orderingdb
+            - name: ConnectionStrings__orderingdb
               value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=orderingdb;Username=uami-eshop-api-ordering-dev-cus;Ssl Mode=Require"
             - name: Identity__Url
               value: "http://<IDENTITY-API-EXTERNAL-IP>"

@@ -83,4 +83,4 @@ stages:
                       az aks install-cli
                       az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing --admin
                       sed "s#$(acrName).azurecr.io/$(imageName):latest#$(acrName).azurecr.io/$(imageName):$(Build.BuildId)#" k8s/identity-api-deployment.yml | kubectl apply -f -
-                      kubectl rollout status deployment/identity-api -n identity-api --timeout=120s
+                      kubectl rollout status deployment/identity-api -n identity-api-ns --timeout=120s

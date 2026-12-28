@@ -17,10 +17,10 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  acrName: 'acrkaseyaeshop'
+  acrName: 'acreshopai'
   imageName: 'basket-api'
-  aksResourceGroup: 'rg-kaseya'
-  aksClusterName: 'kaseyaeShop-backend'
+  aksResourceGroup: 'rg-kaseyadev'
+  aksClusterName: 'kaseyadevcluster-1'
 
 stages:
   - stage: Build
@@ -85,4 +85,4 @@ stages:
                       az aks install-cli 
                       az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing --admin
                       sed "s#$(acrName).azurecr.io/$(imageName):latest#$(acrName).azurecr.io/$(imageName):$(Build.BuildId)#" k8s/basket-api-deployment.yml | kubectl apply -f -
-                      kubectl rollout status deployment/basket-api -n basket-api --timeout=120s
+                      kubectl rollout status deployment/basket-api -n basket-api-ns --timeout=120s

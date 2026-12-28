@@ -11,10 +11,6 @@ kind: Deployment
 metadata:
   name: catalog-api
   namespace: catalog-api-ns
-  tolerations:
-    - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
-      operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
-      effect: "NoSchedule"
 spec:
   replicas: 1
   selector:
@@ -30,6 +26,10 @@ spec:
   # Refereed the Service Account created in catalog-api-service-account.yaml or the above we created file to use workload identity feature.      
     spec:
       serviceAccountName: catalog-api-sa
+      tolerations:
+      - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+        operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+        effect: "NoSchedule"
       containers:
         - name: catalog-api
           image: acreshopai-e7gkh5amffcvacfn.azurecr.io/catalog-api:v1
@@ -42,7 +42,7 @@ spec:
             - name: ConnectionStrings__EventBus
               value: "svsbus-kaseyaedev.servicebus.windows.net"
             # No password: the app signs in with the managed identity set on its ServiceAccount.
-            - name: EntrConnectionString__catalogDB
+            - name: ConnectionStrings__catalogDB
               value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=catalogdb;Username=uami-eshop-api-catalog-dev-cus;Ssl Mode=Require"
           readinessProbe:
             httpGet:

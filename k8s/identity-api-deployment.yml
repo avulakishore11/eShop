@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: identity-api-sa
-  namespace: identity-api-namespace
+  namespace: identity-api-ns
   annotations:
     azure.workload.identity/client-id: "95b6beb1-71cd-4db1-b4a9-fabd7ceae95b"
 
@@ -11,11 +11,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: identity-api
-  namespace: identity-api-namespace
-  tolerations:
-    - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
-      operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
-      effect: "NoSchedule"
+  namespace: identity-api-ns
 spec:
   replicas: 1
   selector:
@@ -32,6 +28,10 @@ spec:
     
     spec:
       serviceAccountName: identity-api-sa
+      tolerations:
+      - key: "applicationonly" # this is the key of the taint that we applied to the node pool in the Azure Portal
+        operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
+        effect: "NoSchedule"
       containers:
         - name: identity-api
           image: acreshopai-e7gkh5amffcvacfn.azurecr.io/identity-api:v1
@@ -42,7 +42,7 @@ spec:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             # No password: the app signs in with the managed identity set on its ServiceAccount.
-            - name: EntrConnectionString__identitydb
+            - name: ConnectionStrings__identitydb
               value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=identitydb;Username=uami-eshop-api-identity-dev-cus;Ssl Mode=Require"
             - name: WebAppClient
               value: "https://<DEFAULT-DOMAIN-OF-webappcus01>"
