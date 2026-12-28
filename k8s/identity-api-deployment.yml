@@ -34,7 +34,7 @@ spec:
         effect: "NoSchedule"
       containers:
         - name: identity-api
-          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/identity-api:v1
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/identity-api:latest
           ports:
             - containerPort: 8080  # container exposed on port 8080
 
