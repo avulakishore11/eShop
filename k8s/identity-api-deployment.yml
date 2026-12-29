@@ -45,7 +45,7 @@ spec:
             - name: ConnectionStrings__identitydb
               value: "Host=pgsql-operations-prod-cus-001.postgres.database.azure.com;Database=identitydb;Username=uami-eshop-api-identity-dev-cus;Ssl Mode=Require"
             - name: WebAppClient
-              value: "https://https://webappcus01-eahbbcg0g7c9cnfg.centralus-01.azurewebsites.net"
+              value: "https://webappcus01-eahbbcg0g7c9cnfg.centralus-01.azurewebsites.net"
             - name: BasketApiClient
               value: "https://placeholder-basket-api-not-deployed-yet"
             - name: OrderingApiClient
