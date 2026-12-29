@@ -52,7 +52,7 @@ stages:
           - task: AzureCLI@2
             displayName: 'Build image from Dockerfile and push to ACR'
             inputs:
-              azureSubscription: 'ado-to-azure-auth/authz'
+              azureSubscription: 'ado-to-azure-auth-authz'
               scriptType: bash
               scriptLocation: inlineScript
               inlineScript: |
@@ -77,12 +77,12 @@ stages:
                 - task: AzureCLI@2
                   displayName: 'Deploy to AKS'
                   inputs:
-                    azureSubscription: 'ado-to-azure-auth/authz'
+                    azureSubscription: 'ado-to-azure-auth-authz'
                     scriptType: bash
                     scriptLocation: inlineScript
                     # kubelogin is not installed which is required to connect to AAD enabled cluster.
                     inlineScript: |
                       az aks install-cli 
-                      az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing --admin
-                      sed "s#$(acrName).azurecr.io/$(imageName):latest#$(acrName).azurecr.io/$(imageName):$(Build.BuildId)#" k8s/basket-api-deployment.yml | kubectl apply -f -
+                      az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing
+                      sed -E "s#(image: .*/$(imageName)):.*#\1:$(Build.BuildId)#" k8s/basket-api-deployment.yml | kubectl apply -f -
                       kubectl rollout status deployment/basket-api -n basket-api-ns --timeout=120s

@@ -32,7 +32,7 @@ spec:
         effect: "NoSchedule"
       containers:
         - name: catalog-api
-          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/catalog-api:v1
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/catalog-api:latest
           ports:
             - containerPort: 8080  # container exposed on port 8080
 

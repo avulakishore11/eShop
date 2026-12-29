@@ -39,7 +39,7 @@ spec:
           effect: "NoSchedule"
       containers:
         - name: ordering-api
-          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/ordering-api:v1
+          image: acreshopai-e7gkh5amffcvacfn.azurecr.io/ordering-api:latest
           ports:
             - containerPort: 8080  # container exposed on port 8080
 
