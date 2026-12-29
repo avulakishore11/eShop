@@ -82,5 +82,5 @@ stages:
                     inlineScript: |
                       az aks install-cli
                       az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksClusterName) --overwrite-existing
-                      sed -E "s#(image: .*/$(imageName)):.*#\1:$(Build.BuildId)#" k8s/catalog-api-deployment.yml | kubectl apply -f -
+                      sed -E "s#(image: .*/$(imageName)):.*#\1:$(Build.BuildId)#" k8s/identity-api-deployment.yml | kubectl apply -f -
                       kubectl rollout status deployment/catalog-api -n catalog-api-ns --timeout=120s
