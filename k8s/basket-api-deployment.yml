@@ -44,6 +44,8 @@ spec:
           ports:
             - containerPort: 8080
 
+# These are the basket-api dependencies such as identity-api, redis cache, and event bus. The basket-api service will use these dependencies to perform its operations.
+
           env:
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
@@ -53,10 +55,13 @@ spec:
             - name: ConnectionStrings__redis
               value: "rediscachebasket.centralus.redis.azure.net:10000,ssl=True,abortConnect=False"
             - name: Identity__Url
-              value: "http://<IDENTITY-API-EXTERNAL-IP>"  
+              value: "http://4.150.164.86:8080" # This is the public IP of the identity-api service. The basket-api service will use this URL to communicate with the identity-api service.
+          
+          
           # Basket.API serves HTTP/2-only (gRPC) on plain HTTP, so an httpGet probe
           # (which uses HTTP/1.1) can't reach /health. A tcpSocket probe just checks
           # the port is listening, which is protocol-agnostic.
+         
           readinessProbe:
             tcpSocket:
               port: 8080
@@ -82,6 +87,6 @@ spec:
   selector:
     app: basket-api
   ports:
-    - port: 80
-      targetPort: 8080
+    - port: 80 # Outside or Public facing port of the LoadBalancer service.
+      targetPort: 8080  # Inside or Private facing port of the container. The container is listening on this port.
 ---
