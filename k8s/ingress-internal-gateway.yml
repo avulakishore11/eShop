@@ -12,12 +12,12 @@ metadata:
   namespace: ingress-internal-gateway-ns
 spec:
   gatewayClassName: approuting-istio
-  
+
   infrastructure:
     annotations:
       # Private IP only. Without this line the gateway gets a public IP.
       service.beta.kubernetes.io/azure-load-balancer-internal: "true"
-      service.beta.kubernetes.io/azure-load-balancer-internal-subnet: "snet-aksgateway-cus"
+      service.beta.kubernetes.io/azure-load-balancer-internal-subnet: "snet-ingress-internal-gateway-cus"
 
   listeners:
     - name: http
