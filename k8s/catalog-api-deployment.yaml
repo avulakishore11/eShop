@@ -9,7 +9,7 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: catalog-api
+  name: catalog-api-deployment
   namespace: catalog-api-ns
 spec:
   replicas: 1
@@ -31,7 +31,7 @@ spec:
         operator: "Exists" # this means that the toleration will match any taint with the key "applicationonly", regardless of its value
         effect: "NoSchedule"
       containers:
-        - name: catalog-api
+        - name: catalog-api-container
           image: acreshopai-e7gkh5amffcvacfn.azurecr.io/catalog-api:latest
           ports:
             - containerPort: 8080  # container exposed on port 8080
@@ -59,7 +59,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: catalog-api
+  name: catalog-api-service
   namespace: catalog-api-ns
   annotations:
     # Gives this LoadBalancer a private IP from the AKS subnet only — no public IP at all.
@@ -67,9 +67,34 @@ metadata:
     # reachable inside the AKS pod network, not from other subnets in the same VNet.
     #service.beta.kubernetes.io/azure-load-balancer-internal: "true"
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: catalog-api
   ports:
     - port: 80
       targetPort: 8080
+
+---
+# Ingress Internal HTTP-Route for Catalog API
+
+
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: catalog-api-HTTProute
+  namespace: catalog-api-ns
+spec:
+  parentRefs:
+    - name: eshop-gateway
+      namespace: ingress-internal-gateway-ns
+      sectionName: http
+  hostnames:
+    - "catalog.eshop.internal"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: catalog-api-service   # the Service name in your Catalog file
+          port: 80                    # the Service port, not 8080

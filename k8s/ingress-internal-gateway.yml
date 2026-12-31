@@ -1,0 +1,31 @@
+# 1. Namespace for the shared gateway
+#apiVersion: v1
+#kind: Namespace
+#metadata:
+#  name: gateway-ns
+---
+# 2. The shared gateway: one private IP for all APIs
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eshop-gateway
+  namespace: ingress-internal-gateway-ns
+spec:
+  gatewayClassName: approuting-istio
+  
+  infrastructure:
+    annotations:
+      # Private IP only. Without this line the gateway gets a public IP.
+      service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+      service.beta.kubernetes.io/azure-load-balancer-internal-subnet: "snet-aksgateway-cus"
+
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              gateway-access: allowed
